@@ -4,7 +4,7 @@
 
 - **Frontend:** React 19 + Vite + TypeScript (cổng `5173`)
 - **Backend:** NestJS 11 + Mongoose + TypeScript (cổng `3000`, prefix `/api`)
-- **Database:** MongoDB local (`mongodb://127.0.0.1:27017/todo_app_cnpm`)
+- **Database:** Hỗ trợ chuyển đổi linh hoạt giữa **MongoDB local** (`backend/.env`) và **MongoDB Atlas cloud** (`backend/atlas-credentials.env`)
 
 ## 1. Cấu trúc thư mục
 
@@ -13,6 +13,8 @@ BT_CNPM_26-12/
 ├── backend/                  # API NestJS + Mongoose
 │   ├── src/
 │   │   ├── app.module.ts
+│   │   ├── database/
+│   │   │   └── database.config.ts # Chọn env local / cloud an toàn
 │   │   ├── main.ts
 │   │   └── tasks/
 │   │       ├── dto/          # Validation DTO (class-validator)
@@ -20,7 +22,8 @@ BT_CNPM_26-12/
 │   │       ├── tasks.controller.ts
 │   │       ├── tasks.module.ts
 │   │       └── tasks.service.ts
-│   ├── .env                  # Biến môi trường chạy local
+│   ├── .env                  # Biến môi trường chạy local (và DB_MODE mặc định)
+│   ├── atlas-credentials.env # Thông tin kết nối MongoDB Atlas (không commit git)
 │   ├── .env.example          # Mẫu biến môi trường (local & Atlas)
 │   └── package.json
 ├── frontend/                 # Giao diện React + Vite + TypeScript
@@ -66,8 +69,16 @@ npm run install:all
 - Backend (`backend/.env`):
   ```env
   PORT=3000
+  DB_MODE=local
+  MONGODB_DB_NAME=todo_app_cnpm
   MONGODB_URI=mongodb://127.0.0.1:27017/todo_app_cnpm
   CORS_ORIGIN=http://localhost:5173
+  ```
+- MongoDB Atlas Cloud (`backend/atlas-credentials.env`, **không commit lên git**):
+  ```env
+  MONGODB_USERNAME=<username>
+  MONGODB_PASSWORD=<password>
+  MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net
   ```
 - Frontend (`frontend/.env`):
   ```env
@@ -79,9 +90,21 @@ npm run install:all
 Mở **2 cửa sổ terminal** riêng tại `BT_CNPM_26-12`:
 
 **Terminal 1 — Backend (NestJS):**
-```powershell
-npm run dev:backend
-```
+
+- Chạy với **MongoDB Local**:
+  ```powershell
+  npm run dev:backend:local
+  ```
+- Chạy với **MongoDB Atlas Cloud** (đọc `MONGODB_URI` từ `backend/atlas-credentials.env`):
+  ```powershell
+  npm run dev:backend:cloud
+  ```
+- Hoặc chạy theo giá trị `DB_MODE` trong `backend/.env` (`local` hoặc `cloud`):
+  ```powershell
+  npm run dev:backend
+  ```
+  (Trong thư mục `backend/`, có thể dùng `start:local`, `start:cloud`, `start:dev:local`, `start:dev:cloud`, `start:prod:local`, `start:prod:cloud`.)
+
 API hoạt động tại: `http://localhost:3000/api`
 
 **Terminal 2 — Frontend (React + Vite):**
